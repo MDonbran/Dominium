@@ -6,6 +6,9 @@ import java.util.Scanner;
 public class Consola {
     private Juego juego;
     private Scanner scanner;
+    private boolean escogido = false;
+    private boolean inscrito = false;
+    private boolean iniciado = false;
 
     public Consola(Juego juego) {
         this.juego = juego;
@@ -26,57 +29,117 @@ public class Consola {
                     System.out.println("¡Hasta luego!");
                     break;
                 case "refrescar":
-                    refrescarMapa();
+                    if(validarOrdenComandos()) {
+                        refrescarMapa();
+                    }
                     break;
                 case "generar":
-                    generarPersonaje();
+                    if(validarOrdenComandos()) {
+                        generarPersonaje();
+                    }
                     break;
                 case "formar":
-                    formarGrupo();
+                    if(validarOrdenComandos()) {
+                        formarGrupo();
+                    }
                     break;
                 case "disolver":
-                    disolverGrupo();
-                    break;
+                    if(validarOrdenComandos()) {
+                        disolverGrupo();
+                    }
+                    break;    
                 case "desligar":
-                    desligarPersonaje();
+                    if(validarOrdenComandos()) {
+                        desligarPersonaje();
+                    }
                     break;
                 case "levantar":
-                    levantarConstruccion();
+                    if(validarOrdenComandos()) {
+                        levantarConstruccion();
+                    }
                     break;
                 case "reparar":
-                    repararConstruccion();
+                    if(validarOrdenComandos()) {
+                        repararConstruccion();
+                    }
                     break;
                 case "mover":
-                    moverPersonaje();
+                    if(validarOrdenComandos()) {
+                        moverPersonaje();
+                    }
                     break;
                 case "atacar":
-                    atacarCelda();
+                    if(validarOrdenComandos()) {
+                        atacarCelda();
+                    }
                     break;
                 case "recolectar":
-                    recolectarRecursos();
+                    if(validarOrdenComandos()) {
+                        recolectarRecursos();
+                    }
                     break;
-                case "cambiar turno":
-                    cambiarTurno();
+                case "cambiar":
+                    if(validarOrdenComandos()) {
+                        cambiarTurno();
+                    }
                     break;
                 case "inscribir":
-                    inscribirJugador();
+                    if (escogido && !inscrito) {
+                        inscribirJugador();
+                    } else if (!escogido) {
+                        System.out.println("Primero debes escoger el tablero.");
+                    } else {
+                        System.out.println("Ya se han inscrito los jugadores.");
+                    }
                     break;
                 case "iniciar":
-                    iniciarPartida();
+                    if (escogido && inscrito && !iniciado) {
+                        iniciarPartida();
+                    } else if (!escogido) {
+                        System.out.println("Primero debes escoger el tablero.");
+                    } else if (!inscrito) {
+                        System.out.println("Debes inscribir los jugadores primero.");
+                    } else {
+                        System.out.println("El juego ya ha iniciado.");
+                    }
                     break;
                 case "describir":
-                    describirElementos();
+                    if(validarOrdenComandos()) {
+                        describirElementos();
+                    }
                     break;
                 case "escoger":
-                    escogerTablero();
-                    break;                
+                    if (!escogido) {
+                        escogerTablero();
+                    } else {
+                        System.out.println("Ya se ha escogido el tablero.");
+                    }
+                    break;               
                 case "listar":
-                    listarElementos();
+                    if(validarOrdenComandos()) {
+                        listarElementos();
+                    }
                     break;
                 default:
                     System.out.println("Comando no reconocido.");
             }
         }
+    }
+
+    private boolean validarOrdenComandos() {
+        if (!escogido) {
+            System.out.println("Debes escoger el tablero primero.");
+            return false;
+        }
+        if (!inscrito) {
+            System.out.println("Debes inscribir los jugadores primero.");
+            return false;
+        }
+        if (!iniciado) {
+            System.out.println("Debes iniciar la partida primero.");
+            return false;
+        }
+        return true;
     }
 
     private void refrescarMapa() {
@@ -156,20 +219,39 @@ public class Consola {
     }
 
     private void inscribirJugador() {
-        System.out.println("Elige el nombre del imperio:");
-        String imperio = scanner.nextLine().trim();
-        juego.inscribirJugador(imperio);
+        System.out.println("Ingresa los nombres de los imperios, uno por línea. Escribe 'fin' para terminar.");
+
+        while (true) {
+            String imperio = scanner.nextLine().trim();
+            if ("fin".equalsIgnoreCase(imperio)) {
+                break;
+            }
+            if (!imperio.isEmpty()) {
+                juego.inscribirJugador(imperio);
+            }
+        }
+        inscrito = true;
     }
 
     private void iniciarPartida() {
         System.out.println("Iniciando juego...");
         juego.iniciarPartida();
+        iniciado = true;
     }
 
     private void escogerTablero() {
         System.out.println("Escoge el tablero (por defecto, pseudoaleatorio, con información anterior): ");
-        String tablero = scanner.nextLine().trim();
-        juego.escogerMapa(tablero);
+        
+        while (true) {
+            String tablero = scanner.nextLine().trim();
+            if ("por defecto".equalsIgnoreCase(tablero) || "pseudoaleatorio".equalsIgnoreCase(tablero) || "con información anterior".equalsIgnoreCase(tablero)) {
+                juego.escogerMapa(tablero);
+                escogido = true;
+                break;
+            } else {
+                System.out.println("Tablero no reconocido. Intenta de nuevo.");
+            }
+        }
     }
 
     private void describirElementos() {

@@ -66,7 +66,7 @@ public class Mapa {
     }
 
     public void refrescar() {
-        this.toString();
+        System.out.println(this.toString());
     }
 
     public ArrayList<Celda> obtenerAdyacentes(int coordenadaX, int coordenadaY) {
@@ -90,7 +90,7 @@ public class Mapa {
         for (int i = 0; i < filas; i++) {
             for (int j = 0; j < columnas; j++) {
                 Celda celda = celdas[i][j];
-                if ("Pradera".equals(celda.getTipo()) && celda.getConstrucciones().isEmpty()) {
+                if ("Pradera".equalsIgnoreCase(celda.getTipo()) && celda.getConstrucciones().isEmpty()) {
                     praderasLibres.add(celda);
                 }
             }
@@ -126,12 +126,64 @@ public class Mapa {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
+        final int ANCHO_CELDA = 8;
+
         for (int i = 0; i < filas; i++) {
             for (int j = 0; j < columnas; j++) {
-                sb.append(celdas[i][j] != null ? celdas[i][j].getTipo().charAt(0) : ' ');
+                sb.append("+").append("-".repeat(ANCHO_CELDA));
             }
-            sb.append("\n");
+            sb.append("+\n");
+
+            for (int j = 0; j < columnas; j++) {
+                Celda celda = celdas[i][j];
+                String tipo = (celda != null) ? String.valueOf(Character.toUpperCase(celda.getTipo().charAt(0))) : " ";
+                String contenido = String.format(" %-" + (ANCHO_CELDA - 1) + "s", tipo);
+                sb.append("|").append(contenido);
+            }
+            sb.append("|\n");
+
+            for (int j = 0; j < columnas; j++) {
+                Celda celda = celdas[i][j];
+                String contenido = "";
+
+                if (celda != null && !celda.getPersonajes().isEmpty()) {
+                    boolean todosEnMismoGrupo = true;
+                    Grupo grupo = celda.getPersonajes().get(0).getGrupo();
+
+                    for (Personaje p : celda.getPersonajes()) {
+                        if (p.getGrupo() == null || (grupo != null && !p.getGrupo().equals(grupo))) {
+                            todosEnMismoGrupo = false;
+                            break;
+                        }
+                    }
+
+                    if (grupo != null && todosEnMismoGrupo) {
+                        contenido += grupo.getNombre().charAt(0);
+                    } else {
+                        for (Personaje p : celda.getPersonajes()) {
+                            contenido += p.getNombre().charAt(0);
+                        }
+                    }
+                }
+
+                if (celda != null && !celda.getConstrucciones().isEmpty()) {
+                    String letraConstruccion = String.valueOf(Character.toUpperCase(
+                        celda.getConstrucciones().get(0).getTipo().charAt(0)));
+                    contenido += "," + letraConstruccion;
+                }
+
+                String finalContenido = String.format(" %-" + (ANCHO_CELDA - 1) + "s", contenido);
+                sb.append("|").append(finalContenido);
+            }
+            sb.append("|\n");
         }
+
+        for (int j = 0; j < columnas; j++) {
+            sb.append("+").append("-".repeat(ANCHO_CELDA));
+        }
+        sb.append("+\n");
+
         return sb.toString();
     }
+
 }

@@ -108,16 +108,19 @@ public class Personaje {
 
     // Métodos
     public void mover(String direccion) {
-        Celda nuevaCelda = this.getUbicacion().obtenerDestino(direccion);
-        if(nuevaCelda.esTransitable()){
-            ubicacion.quitarPersonaje(this);
-            nuevaCelda.anhadirPersonaje(this);
-            this.ubicacion = nuevaCelda;
-        } else if(!nuevaCelda.esTransitable() && nuevaCelda.hayConstrucciones()) {
-            ubicacion.quitarPersonaje(this);
-            nuevaCelda.anhadirPersonaje(this);
-            this.ubicacion = nuevaCelda;
-            ubicacion.getConstrucciones().get(0).entrar(this);
+        if (grupo != null) {
+            grupo.mover(direccion);
+            return;
+        }
+    
+        Celda destino = this.getUbicacion().obtenerDestino(direccion);
+        if (destino != null && destino.esTransitable() && destino.getPersonajes().isEmpty()) {
+            this.getUbicacion().quitarPersonaje(this);
+            destino.anhadirPersonaje(this);
+            this.setUbicacion(destino);
+            System.out.println(nombre + " se ha movido a la celda.");
+        } else {
+            System.out.println(nombre + " no puede moverse. La celda no es válida, no es transitable o está ocupada.");
         }
     }
 
@@ -154,17 +157,21 @@ public class Personaje {
     }
 
     public void recolectarRecursos(String direccion) {
+        if (grupo != null) {
+            grupo.recolectarRecursos(direccion);
+            return;
+        }
+    
         Celda celdaDestino = this.getUbicacion().obtenerDestino(direccion);
         if (celdaDestino != null && celdaDestino.tieneRecursos()) {
             int capacidadDisponible = this.limiteRecursos - this.cantidad;
             int cantidadDisponible = celdaDestino.getCantidad();
-
+    
             if (capacidadDisponible > 0 && cantidadDisponible > 0) {
                 int cantidadARecolectar = Math.min(capacidadDisponible, cantidadDisponible);
-
                 this.cantidad += cantidadARecolectar;
                 celdaDestino.refrescarCelda(cantidadARecolectar);
-
+    
                 System.out.println(nombre + " ha recolectado " + cantidadARecolectar + " unidades de recurso.");
             } else {
                 System.out.println(nombre + " no puede recolectar recursos. Límite alcanzado o celda vacía.");
@@ -175,6 +182,16 @@ public class Personaje {
     }
     
     public void levantarConstruccion(String direccion, Imperio imperio) {
+        if(grupo != null) {
+            grupo.levantarConstruccion(direccion, imperio);
+            return;
+        }
+
+        if(!"civil".equalsIgnoreCase(tipo)) {
+            System.out.println(nombre + " no puede levantar una construcción. Solo los civiles pueden hacerlo.");
+            return;
+        }
+
         Celda celdaDestino = this.getUbicacion().obtenerDestino(direccion);
         if (celdaDestino != null && celdaDestino.esTransitable() && celdaDestino.getConstrucciones().isEmpty()) {
             celdaDestino.crearConstruccion(imperio);

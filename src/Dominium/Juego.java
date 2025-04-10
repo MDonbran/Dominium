@@ -43,6 +43,7 @@ public class Juego {
                 return;
             }
             imperio.iniciarPartida(celdaAldea);
+            mapa.refrescar();
         }    
     }
 
@@ -101,6 +102,7 @@ public class Juego {
                 break;
             default:
                 System.out.println("Imperio no reconocido.");
+                return;
         }
 
         Construccion aldea = new Construccion("Aldea1", "Aldea", 100, 0, 0, null);
