@@ -26,7 +26,6 @@ public class Grupo {
         this.personajes = personajes;
     }
 
-
     // Métodos
     public void formar(ArrayList<Personaje> personajes) {
         for (Personaje personaje : personajes) {
@@ -90,7 +89,7 @@ public class Grupo {
         for (Personaje p : ubicacion.getPersonajes()) {
             if (p.getDuenho() == imperioAtacante) {
                 if (p.getGrupo() != null) {
-                    for (Personaje miembro : new ArrayList<>(p.getGrupo().getPersonajes())) {
+                    for (Personaje miembro : p.getGrupo().getPersonajes()) {
                         int danho = (int)(miembro.getSalud() * 0.1);
                         miembro.setSalud(miembro.getSalud() - danho);
                         System.out.println("Contraataque: " + miembro.getNombre() + " recibió " + danho + " de daño.");
@@ -115,6 +114,96 @@ public class Grupo {
                 }
                 break;
             }
+        }
+    }
+
+    public void recolectarRecursos(String direccion) {
+        if (personajes.isEmpty()) return;
+    
+        Celda celdaDestino = personajes.get(0).getUbicacion().obtenerDestino(direccion);
+        if (celdaDestino == null || !celdaDestino.tieneRecursos()) {
+            System.out.println("Grupo " + nombre + " no puede recolectar. Celda inválida o sin recursos.");
+            return;
+        }
+    
+        int totalCapacidad = 0;
+        ArrayList<Personaje> civiles = new ArrayList<>();
+    
+        for (Personaje p : personajes) {
+            if ("civil".equalsIgnoreCase(p.getTipo())) {
+                int capacidad = p.getLimiteRecursos() - p.getCantidad();
+                if (capacidad > 0) {
+                    civiles.add(p);
+                    totalCapacidad += capacidad;
+                }
+            }
+        }
+    
+        if (civiles.isEmpty()) {
+            System.out.println("El grupo " + nombre + " no tiene civiles para recolectar.");
+            return;
+        }
+    
+        int cantidadDisponible = celdaDestino.getCantidad();
+        int cantidadARecolectar = Math.min(totalCapacidad, cantidadDisponible);
+        int restante = cantidadARecolectar;
+    
+        for (Personaje p : civiles) {
+            int capacidad = p.getLimiteRecursos() - p.getCantidad();
+            int recolectado = Math.min(capacidad, restante);
+            p.setCantidad(p.getCantidad() + recolectado);
+            restante -= recolectado;
+            System.out.println(p.getNombre() + " ha recolectado " + recolectado + " unidades.");
+            if (restante <= 0) break;
+        }
+    
+        celdaDestino.refrescarCelda(cantidadARecolectar);
+        System.out.println("El grupo " + nombre + " ha recolectado " + cantidadARecolectar + " unidades de recurso en total.");
+    }    
+
+    public void mover(String direccion) {
+        if (personajes.isEmpty()) return;
+    
+        Celda origen = personajes.get(0).getUbicacion();
+        Celda destino = origen.obtenerDestino(direccion);
+    
+        if (destino == null || !destino.esTransitable() || !destino.getPersonajes().isEmpty()) {
+            System.out.println("El grupo " + nombre + " no puede moverse a esa celda.");
+            return;
+        }
+    
+        for (Personaje p : personajes) {
+            origen.quitarPersonaje(p);
+            destino.anhadirPersonaje(p);
+            p.setUbicacion(destino);
+        }
+    
+        System.out.println("El grupo " + nombre + " se ha movido a la celda.");
+    }
+
+    public void levantarConstruccion(String direccion, Imperio imperio) {
+        if (personajes.isEmpty()) return;
+    
+        int civiles = 0;
+        for (Personaje p : personajes) {
+            if ("civil".equalsIgnoreCase(p.getTipo())) {
+                civiles++;
+            }
+        }
+    
+        if (civiles == 0) {
+            System.out.println("El grupo " + nombre + " no puede construir. No hay personajes de tipo civil.");
+            return;
+        }
+    
+        Celda origen = personajes.get(0).getUbicacion();
+        Celda celdaDestino = origen.obtenerDestino(direccion);
+    
+        if (celdaDestino != null && celdaDestino.esTransitable() && celdaDestino.getConstrucciones().isEmpty()) {
+            celdaDestino.crearConstruccion(imperio);
+            System.out.println(nombre + " ha levantado una nueva construcción en la celda.");
+        } else {
+            System.out.println(nombre + " no puede levantar una construcción. La celda no es válida o ya tiene una construcción.");
         }
     }
 }
