@@ -18,7 +18,7 @@ public class Celda {
     private Imperio duenho;
     private Mapa mapa;
 
-    // Constructor
+    // Constructor vdbjidngfis
     public Celda(boolean esTransitable, boolean esRecolectable, int coordenadaX, int coordenadaY, String tipo, int cantidad, Mapa mapa) {
         this.transitable = esTransitable;
         this.recolectable = esRecolectable;
