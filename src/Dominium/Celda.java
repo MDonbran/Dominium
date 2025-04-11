@@ -18,7 +18,7 @@ public class Celda {
     private Imperio duenho;
     private Mapa mapa;
 
-    // Constructor vdbjidngfis
+    // Constructor 
     public Celda(boolean esTransitable, boolean esRecolectable, int coordenadaX, int coordenadaY, String tipo, int cantidad, Mapa mapa) {
         this.transitable = esTransitable;
         this.recolectable = esRecolectable;
@@ -32,7 +32,7 @@ public class Celda {
         this.mapa = mapa;
     }
 
-    // Getters y Setters irgijorhghh
+    // Getters y Setters 
     public boolean isTransitable() {
         return transitable;
     }
