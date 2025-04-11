@@ -32,7 +32,7 @@ public class Celda {
         this.mapa = mapa;
     }
 
-    // Getters y Setters
+    // Getters y Setters irgijorhghh
     public boolean isTransitable() {
         return transitable;
     }
