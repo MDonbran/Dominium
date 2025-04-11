@@ -13,7 +13,7 @@ public class Construccion {
     private Imperio duenho;
     private ArrayList<Personaje> personajes;
     
-    //Constructor
+    //Constructor chctdytdhdhgdyhdht
     public Construccion(String nombre, String tipo, int salud, int costeReparaciónP, int costeReparaciónM, Celda ubicacion) {
         this.nombre = nombre;
         this.tipo = tipo;
